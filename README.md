@@ -18,7 +18,7 @@
 | app.js | 카메라 → MediaPipe 손 좌표 → 분류 → 자막 / 연습 판정 |
 | hand.js | 63숫자 정규화 + MLP 계산 (Python과 같은 값, `m2_parity.py`로 검증) |
 | model.json | 학습한 모델 (팀 5명 + VARZero, 4450행, 140에포크) |
-| ref/ | 참고 사진 24장(Wikimedia Commons, Kwamikagami, CC BY-SA 3.0) + attribution.html. 기본 좌우 반전(왼손 기준), 화면의 '좌우 바꾸기'로 원본 방향 전환(기기에 저장) |
+| ref/ | 참고 사진 24장(Wikimedia Commons, Kwamikagami, CC BY-SA 3.0) + attribution.html. 기본 원본 방향, 화면의 '좌우 바꾸기'로 반전(기기에 저장) |
 | vendor/ | MediaPipe tasks-vision 1.3.0(Apache-2.0) + hand_landmarker.task — 인터넷 없이 동작 |
 
 ## 규칙·설정 (app.js 맨 위 CFG)

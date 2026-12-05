@@ -7,7 +7,7 @@ const CFG = { CONF: 0.3, MODE: "VIDEO", P: 0.7, HOLD_MS: 300, WIN_MS: 500, SHOW_
 const SIMILAR = [["ㅅ", "ㅠ"], ["ㅌ", "ㄹ"], ["ㅛ", "ㅗ"], ["ㅓ", "ㅕ"]];
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search);
-const el = { video: $("video"), canvas: $("overlay"), start: $("start"), status: $("status"), ph: $("placeholder"), sub: $("subtitle"), fb: $("feedback"), hint: $("hint"), flip: $("flip"), target: $("target"), ref: $("ref"), refnote: $("refnote"), tj: $("target-jamo"), picker: $("picker"), grid: $("grid") };
+const el = { video: $("video"), canvas: $("overlay"), start: $("start"), status: $("status"), ph: $("placeholder"), sub: $("subtitle"), fb: $("feedback"), hint: $("hint"), flip: $("flip"), target: $("target"), ref: $("ref"), tj: $("target-jamo"), picker: $("picker"), grid: $("grid") };
 
 let started = false, model, landmarker, mode = "free", target = null, hist = [];     // hist: [{t, probs|null}]
 let okSince = null, okUntil = 0, wrongSince = null;
@@ -15,14 +15,14 @@ window.__dbg = { frames: 0, last: null };
 
 function setMode(m) {
   mode = m; $("tab-free").setAttribute("aria-selected", m === "free"); $("tab-practice").setAttribute("aria-selected", m === "practice");
-  el.picker.hidden = m !== "practice"; el.target.hidden = m !== "practice" || !target; el.refnote.hidden = el.target.hidden; okSince = null; okUntil = 0; wrongSince = null; render(null);
+  el.picker.hidden = m !== "practice"; el.target.hidden = m !== "practice" || !target; okSince = null; okUntil = 0; wrongSince = null; render(null);
 }
 $("tab-free").onclick = () => setMode("free");
 $("tab-practice").onclick = () => setMode("practice");
 function buildGrid() {
   for (const j of model.classes) {
     const b = document.createElement("button"); b.textContent = j; b.setAttribute("aria-pressed", "false");
-    b.onclick = () => { target = j; el.tj.textContent = j; el.target.hidden = false; el.refnote.hidden = false; el.ref.src = `ref/u${j.codePointAt(0).toString(16).padStart(4, "0")}.jpg`; [...el.grid.children].forEach(c => c.setAttribute("aria-pressed", c.textContent === j)); okSince = null; okUntil = 0; wrongSince = null; };
+    b.onclick = () => { target = j; el.tj.textContent = j; el.target.hidden = false; el.ref.src = `ref/u${j.codePointAt(0).toString(16).padStart(4, "0")}.jpg`; [...el.grid.children].forEach(c => c.setAttribute("aria-pressed", c.textContent === j)); okSince = null; okUntil = 0; wrongSince = null; };
     el.grid.appendChild(b);
   }
 }
@@ -104,7 +104,7 @@ init().then(() => { el.start.disabled = false; if (q.get("auto")) startCamera();
 // 점검용: 확률 벡터를 직접 넣어 판정 로직을 시험 (카메라 없이). 앱 동작에는 영향 없음.
 window.__feed = (probs, now) => { hist.push({ t: now, probs }); while (hist.length && now - hist[0].t > CFG.WIN_MS) hist.shift(); update(now, probs); return { sub: el.sub.textContent, fb: el.fb.textContent, hint: el.hint.textContent }; };
 
-// 참고 사진 좌우: 기본은 반전(왼손 기준), 버튼으로 바꾸고 기억함
-let refFlip = localStorage.getItem("refFlip") !== "0";
+// 참고 사진 좌우: 기본은 원본 방향, 버튼으로 바꾸고 기억함
+let refFlip = localStorage.getItem("refFlip2") === "1";
 const applyFlip = () => el.ref.classList.toggle("flip", refFlip); applyFlip();
-el.flip.onclick = () => { refFlip = !refFlip; localStorage.setItem("refFlip", refFlip ? "1" : "0"); applyFlip(); };
+el.flip.onclick = () => { refFlip = !refFlip; localStorage.setItem("refFlip2", refFlip ? "1" : "0"); applyFlip(); };
