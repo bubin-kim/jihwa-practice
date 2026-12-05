@@ -22,7 +22,7 @@ $("tab-practice").onclick = () => setMode("practice");
 function buildGrid() {
   for (const j of model.classes) {
     const b = document.createElement("button"); b.textContent = j; b.setAttribute("aria-pressed", "false");
-    b.onclick = () => { target = j; el.tj.textContent = j; el.target.hidden = false; el.refnote.hidden = false; el.ref.src = `ref/u${j.codePointAt(0).toString(16).padStart(4, "0")}.jpg`; [...el.grid.children].forEach(c => c.setAttribute("aria-pressed", c.textContent === j)); okSince = null; okUntil = 0; wrongSince = null; };
+    b.onclick = () => { target = j; el.tj.textContent = j; el.target.hidden = false; el.refnote.hidden = false; el.ref.src = `ref/u${j.codePointAt(0).toString(16).padStart(4, "0")}.svg`; [...el.grid.children].forEach(c => c.setAttribute("aria-pressed", c.textContent === j)); okSince = null; okUntil = 0; wrongSince = null; };
     el.grid.appendChild(b);
   }
 }

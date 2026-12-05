@@ -18,7 +18,7 @@
 | app.js | 카메라 → MediaPipe 손 좌표 → 분류 → 자막 / 연습 판정 |
 | hand.js | 63숫자 정규화 + MLP 계산 (Python과 같은 값, `m2_parity.py`로 검증) |
 | model.json | 학습한 모델 (팀 5명 + VARZero, 4450행, 140에포크) |
-| ref/ | 참고 사진 24장(Wikimedia Commons, Kwamikagami, CC BY-SA 3.0, 왼손 사진, 반전 없이 표시) + attribution.html(출처) |
+| ref/ | 참고 그림 24장(SVG). 팀 촬영 왼손 자세 중 자모별 가장 대표적인 행의 손 좌표로 그림 (`make_ref_svg.py`), 카메라 원본 방향(예: ㄱ은 엄지가 오른쪽) |
 | vendor/ | MediaPipe tasks-vision 1.3.0(Apache-2.0) + hand_landmarker.task — 인터넷 없이 동작 |
 
 ## 규칙·설정 (app.js 맨 위 CFG)

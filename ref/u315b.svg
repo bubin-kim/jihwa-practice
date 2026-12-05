@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" rx="24" fill="#f6f5f1"/>
+<polygon points="298.5,350.0 305.4,276.9 264.7,200.7 231.7,229.9 203.9,263.4 183.8,297.4" fill="#f1c7a3" stroke="#7a4b2a" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="305.4,276.9 271.7,221.0 220.8,204.8 182.1,209.7" fill="none" stroke="#7a4b2a" stroke-width="41.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="305.4,276.9 271.7,221.0 220.8,204.8 182.1,209.7" fill="none" stroke="#f1c7a3" stroke-width="35.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="183.8,297.4 145.5,241.1 163.7,242.6 181.2,256.0" fill="none" stroke="#7a4b2a" stroke-width="41.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="183.8,297.4 145.5,241.1 163.7,242.6 181.2,256.0" fill="none" stroke="#f1c7a3" stroke-width="35.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="203.9,263.4 147.4,201.9 170.9,207.2 191.4,222.9" fill="none" stroke="#7a4b2a" stroke-width="41.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="203.9,263.4 147.4,201.9 170.9,207.2 191.4,222.9" fill="none" stroke="#f1c7a3" stroke-width="35.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="264.7,200.7 213.5,125.3 188.1,84.2 167.6,50.0" fill="none" stroke="#7a4b2a" stroke-width="41.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="264.7,200.7 213.5,125.3 188.1,84.2 167.6,50.0" fill="none" stroke="#f1c7a3" stroke-width="35.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="231.7,229.9 165.6,155.0 127.9,111.2 94.6,79.8" fill="none" stroke="#7a4b2a" stroke-width="41.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="231.7,229.9 165.6,155.0 127.9,111.2 94.6,79.8" fill="none" stroke="#f1c7a3" stroke-width="35.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="298.5" cy="350.0" r="2.2" fill="#c2412d"/>
+<circle cx="305.4" cy="276.9" r="2.2" fill="#c2412d"/>
+<circle cx="271.7" cy="221.0" r="2.2" fill="#c2412d"/>
+<circle cx="220.8" cy="204.8" r="2.2" fill="#c2412d"/>
+<circle cx="182.1" cy="209.7" r="3.2" fill="#c2412d"/>
+<circle cx="264.7" cy="200.7" r="2.2" fill="#c2412d"/>
+<circle cx="213.5" cy="125.3" r="2.2" fill="#c2412d"/>
+<circle cx="188.1" cy="84.2" r="2.2" fill="#c2412d"/>
+<circle cx="167.6" cy="50.0" r="3.2" fill="#c2412d"/>
+<circle cx="231.7" cy="229.9" r="2.2" fill="#c2412d"/>
+<circle cx="165.6" cy="155.0" r="2.2" fill="#c2412d"/>
+<circle cx="127.9" cy="111.2" r="2.2" fill="#c2412d"/>
+<circle cx="94.6" cy="79.8" r="3.2" fill="#c2412d"/>
+<circle cx="203.9" cy="263.4" r="2.2" fill="#c2412d"/>
+<circle cx="147.4" cy="201.9" r="2.2" fill="#c2412d"/>
+<circle cx="170.9" cy="207.2" r="2.2" fill="#c2412d"/>
+<circle cx="191.4" cy="222.9" r="3.2" fill="#c2412d"/>
+<circle cx="183.8" cy="297.4" r="2.2" fill="#c2412d"/>
+<circle cx="145.5" cy="241.1" r="2.2" fill="#c2412d"/>
+<circle cx="163.7" cy="242.6" r="2.2" fill="#c2412d"/>
+<circle cx="181.2" cy="256.0" r="3.2" fill="#c2412d"/></svg>
