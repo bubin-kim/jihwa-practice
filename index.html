@@ -22,8 +22,8 @@
   <section id="picker" hidden>
     <p class="label">연습할 자모를 고르세요</p>
     <div id="grid"></div>
-    <div id="target" hidden><span class="label">목표</span><span id="target-jamo"></span><img id="ref" alt="참고 그림" width="160" height="160"></div>
-    <p id="refnote" class="label" hidden>참고 그림은 팀이 촬영한 왼손 자세의 손 좌표로 그린 거예요. 실제 손과 조금 다를 수 있어요. 카메라에 손 전체가 보이게 해 주세요.</p>
+    <div id="target" hidden><span class="label">목표</span><span id="target-jamo"></span><img id="ref" alt="참고 사진" width="160" height="120"><button id="flip" type="button">좌우 바꾸기</button></div>
+    <p id="refnote" class="label" hidden>참고 사진은 왼손 기준으로 좌우를 반전해 보여줘요. 내 손과 반대로 보이면 ‘좌우 바꾸기’를 눌러 주세요.</p>
   </section>
 
   <section class="stage">
@@ -42,7 +42,7 @@
   </section>
 
   <footer>
-    <p>손 인식: MediaPipe Hands (Apache-2.0). 분류: 직접 학습한 작은 신경망(팀 촬영 + 공개 사진). 정확도는 완벽하지 않아요.</p>
+    <p>참고 사진: Kwamikagami (Wikipedia), CC BY-SA 3.0, 좌우 반전함 — <a href="ref/attribution.html">출처</a><br>손 인식: MediaPipe Hands (Apache-2.0). 분류: 직접 학습한 작은 신경망(팀 촬영 + 공개 사진). 정확도는 완벽하지 않아요.</p>
   </footer>
 </main>
 <script type="module" src="app.js"></script>
