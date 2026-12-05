@@ -24,7 +24,7 @@ h1 { margin: 0; font-size: 26px; }
 .primary { padding: 14px 28px; font: inherit; font-size: 18px; border: 0; border-radius: var(--r); background: var(--brand); color: var(--brand-ink); cursor: pointer; }
 #result { background: var(--surface); border-radius: var(--r); padding: var(--gap); box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 190px; }
 #target { display: flex; align-items: center; gap: 14px; }
-#ref { width: 160px; height: 120px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); transform: scaleX(-1); background: var(--bg); }   /* 오른손 사진 → 왼손 기준으로 반전 */
+#ref { width: 160px; height: 120px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }   /* 원본 사진이 왼손이라 반전하지 않음 */
 #target-jamo { font-size: 28px; font-weight: 700; color: var(--brand); }
 #subtitle { font-size: 84px; line-height: 1.1; font-weight: 700; min-height: 94px; }
 #subtitle.dim { font-size: 28px; color: var(--muted); font-weight: 500; line-height: 94px; }
