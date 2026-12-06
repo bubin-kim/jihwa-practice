@@ -29,7 +29,7 @@ function buildGrid() {
 
 async function init() {
   el.status.textContent = "모델을 불러오는 중…";
-  model = await (await fetch("model.json")).json(); buildGrid();
+  model = await (await fetch("model.json?v=2")).json(); buildGrid();
   const fileset = await FilesetResolver.forVisionTasks("./vendor");
   const C = +(q.get("conf") || CFG.CONF);
   const opts = d => ({ baseOptions: { modelAssetPath: "./vendor/hand_landmarker.task", delegate: d }, runningMode: q.get("mode") || CFG.MODE, numHands: 1, minHandDetectionConfidence: C, minHandPresenceConfidence: C, minTrackingConfidence: C });
