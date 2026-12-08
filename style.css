@@ -43,3 +43,4 @@ footer p { margin: 0; }
 
 #picker #target { margin-top: var(--gap); justify-content: center; }
 #picker #refnote { margin: 8px 0 0; text-align: center; }
+#righthand { font-size: 14px; color: var(--muted); min-height: 20px; }

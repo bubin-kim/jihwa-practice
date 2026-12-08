@@ -27,3 +27,19 @@ export function predict(model, lm, w, h) {
   let b = 0; p.forEach((v, i) => { if (v > p[b]) b = i; });
   return { label: model.classes[b], prob: p[b], probs: p };
 }
+
+// 오른손 자동 반전. 브라우저용 MediaPipe(Tasks API)는 거울 처리 안 한 원본 프레임에서 사용자의 오른손을 "Right", 왼손을 "Left"로 돌려준다
+// (영상 재생 실측: 왼손 A는 반전 100%로 잡혀 이 규칙이 확정됨). 파이썬 legacy 추출 CSV의 hand 열은 정반대이니 그쪽을 근거로 삼지 말 것.
+// 왼손 영상에도 반대 라벨 오판정이 1~4% 섞여 있어 프레임 하나로 정하지 않고 최근 votes개의 다수결로 정한다.
+export function flipX(f) { const g = f.slice(); for (let i = 0; i < g.length; i += 3) g[i] = -g[i]; return g; }
+export function makeHandVote(votes = 7, gapMs = 1000) {
+  let h = [], lastT = -Infinity;                                   // h: true = 사용자의 오른손으로 판정된 프레임
+  return {
+    push(label, now) {                                             // label: "Right" | "Left" | undefined(손 없음)
+      if (now - lastT > gapMs) h = [];                              // 손이 한참 안 보였으면 새로 시작
+      if (label) { lastT = now; h.push(label === "Right"); if (h.length > votes) h.shift(); }
+      return h.filter(Boolean).length * 2 > h.length;               // 과반이 오른손이면 true (동수면 왼손 = 기본)
+    },
+    reset() { h = []; lastT = -Infinity; },
+  };
+}
