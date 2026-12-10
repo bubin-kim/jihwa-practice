@@ -6,6 +6,7 @@
 - [팀원 촬영·라벨링 안내](docs/12_팀원_양손_촬영과_라벨링.md)
 - [빈 라벨링 양식](team_kit/양손_라벨링_양식.csv)
 - [세 조건의 실행 로그](m19_log.txt)
+- [좌우 처리와 MLP 구조 비교](handedness-experiments.md)
 
 ## 실험 재현
 

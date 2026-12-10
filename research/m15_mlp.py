@@ -6,13 +6,17 @@ import numpy as np
 import torch
 import torch.nn as nn
 
+DEFAULT_WIDTHS = (128, 64)
 
-def mlp():
-    return nn.Sequential(
-        nn.Linear(63, 128), nn.ReLU(), nn.Dropout(0.2),
-        nn.Linear(128, 64), nn.ReLU(), nn.Dropout(0.2),
-        nn.Linear(64, 24),
-    )
+
+def mlp(widths=DEFAULT_WIDTHS):
+    layers = []
+    inputs = 63
+    for width in widths:
+        layers.extend((nn.Linear(inputs, width), nn.ReLU(), nn.Dropout(0.2)))
+        inputs = width
+    layers.append(nn.Linear(inputs, 24))
+    return nn.Sequential(*layers)
 
 
 def aug(X, rng):
@@ -27,7 +31,7 @@ def aug(X, rng):
     return X + N
 
 
-def train(Xtr, ytr, seed, epochs, Xva=None, yva=None):
+def train(Xtr, ytr, seed, epochs, Xva=None, yva=None, *, widths=DEFAULT_WIDTHS):
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
@@ -35,7 +39,7 @@ def train(Xtr, ytr, seed, epochs, Xva=None, yva=None):
     Tn = lambda a: torch.tensor((a - mu) / sd)
     rng = np.random.default_rng(seed)
     yy = torch.tensor(ytr)
-    m = mlp()
+    m = mlp(widths)
     opt = torch.optim.AdamW(m.parameters(), lr=1e-3, weight_decay=1e-4)
     lf = nn.CrossEntropyLoss()
     g = torch.Generator().manual_seed(seed)
