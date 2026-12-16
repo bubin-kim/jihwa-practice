@@ -7,7 +7,7 @@ const CFG = { CONF: 0.3, MODE: "VIDEO", P: 0.7, HOLD_MS: 300, WIN_MS: 500, SHOW_
 const SIMILAR = [["ㅅ", "ㅠ"], ["ㅌ", "ㄹ"], ["ㅛ", "ㅗ"], ["ㅓ", "ㅕ"]];
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search);
-const el = { video: $("video"), canvas: $("overlay"), start: $("start"), status: $("status"), ph: $("placeholder"), sub: $("subtitle"), fb: $("feedback"), hint: $("hint"), flip: $("flip"), target: $("target"), ref: $("ref"), tj: $("target-jamo"), picker: $("picker"), grid: $("grid"), rh: $("righthand") };
+const el = { video: $("video"), canvas: $("overlay"), start: $("start"), status: $("status"), ph: $("placeholder"), sub: $("subtitle"), fb: $("feedback"), hint: $("hint"), flip: $("flip"), target: $("target"), ref: $("ref"), tj: $("target-jamo"), picker: $("picker"), grid: $("grid"), hl: $("hand-left"), hr: $("hand-right") };
 
 let started = false, model, landmarker, mode = "free", target = null, hist = [];     // hist: [{t, probs|null}]
 let okSince = null, okUntil = 0, wrongSince = null;
@@ -59,7 +59,7 @@ function loop() {
     const label = res.handedness && res.handedness[0] && res.handedness[0][0].categoryName;
     const voted = handVote.push(lm ? label : undefined, now);
     if (lm) { isRight = HAND_MODE === "right" ? true : HAND_MODE === "left" ? false : voted; feat = normalize(lm, w, h); if (isRight) feat = flipX(feat); probs = probsOf(model, feat); }
-    setRightBadge(lm && isRight);
+    setHand(lm ? (isRight ? "right" : "left") : null);
     hist.push({ t: now, probs }); while (hist.length && now - hist[0].t > CFG.WIN_MS) hist.shift();
     draw(lm, w, h); window.__dbg.frames++; if (q.get("log")) (window.__dbg.log ??= []).push([+v.currentTime.toFixed(3), probs ? probs.indexOf(Math.max(...probs)) : -1, probs ? +Math.max(...probs).toFixed(3) : 0, feat ? feat.map(x => +x.toFixed(4)) : null, isRight ? 1 : 0]); window.__dbg.last = { probs, hand: label, flipped: isRight };
     update(now, probs);
@@ -67,7 +67,7 @@ function loop() {
   (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(loop) : requestAnimationFrame(loop));
 }
 
-function setRightBadge(on) { on = !!on; if (el.rh.hidden === on) el.rh.hidden = !on; }
+function setHand(side) { el.hl.classList.toggle("on", side === "left"); el.hr.classList.toggle("on", side === "right"); }
 
 function draw(lm, w, h) {
   const c = el.canvas; if (c.width !== w) { c.width = w; c.height = h; }
