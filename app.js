@@ -1,5 +1,5 @@
 import { FilesetResolver, HandLandmarker, DrawingUtils } from "./vendor/vision_bundle.mjs";
-import { normalize, probsOf, flipX, makeHandVote } from "./hand.js";
+import { normalize, probsOf, flipX, makeHandVote } from "./hand.js?v=7";
 
 // 판정 규칙 — m3_thresholds.py 측정으로 정함 (P=0.7, K=3프레임@10fps=0.3초: 통과율 87.5%, 오통과율 0.77%)
 const CFG = { CONF: 0.3, MODE: "VIDEO", P: 0.7, HOLD_MS: 300, WIN_MS: 500, SHOW_P: 0.5, FEEDBACK_MS: 1500, WRONG_MS: 600 };
@@ -30,7 +30,7 @@ function buildGrid() {
 
 async function init() {
   el.status.textContent = "모델을 불러오는 중…";
-  model = await (await fetch("model.json?v=4")).json(); buildGrid();
+  model = await (await fetch("model.json?v=7")).json(); buildGrid();
   const fileset = await FilesetResolver.forVisionTasks("./vendor");
   const C = +(q.get("conf") || CFG.CONF);
   const opts = d => ({ baseOptions: { modelAssetPath: "./vendor/hand_landmarker.task", delegate: d }, runningMode: q.get("mode") || CFG.MODE, numHands: 1, minHandDetectionConfidence: C, minHandPresenceConfidence: C, minTrackingConfidence: C });
@@ -92,7 +92,8 @@ function update(now, probs) {
   const ti = model.classes.indexOf(target);
   if (now < okUntil) return;                                          // 맞춘 직후 잠깐 결과 유지
   if (!hasHand) { okSince = wrongSince = null; setFb("wait", "손을 보여주세요"); return; }
-  if (probs[ti] >= CFG.P) { okSince ??= now; wrongSince = null; if (now - okSince >= CFG.HOLD_MS) { setFb("ok", `맞아요! ${target}`); okUntil = now + CFG.FEEDBACK_MS; okSince = null; } else setFb("wait", "좋아요, 그대로 잠깐…"); return; }
+  // 최근 WIN_MS 평균으로 판정: 한 프레임 흔들림에 유지 시간이 끊기지 않게 (docs/14 4-4)
+  if (a[ti] >= CFG.P) { okSince ??= now; wrongSince = null; if (now - okSince >= CFG.HOLD_MS) { setFb("ok", `맞아요! ${target}`); okUntil = now + CFG.FEEDBACK_MS; okSince = null; } else setFb("wait", "좋아요, 그대로 잠깐…"); return; }
   okSince = null;
   if (t1[0] >= CFG.SHOW_P && t1[1] !== ti) { wrongSince ??= now; if (now - wrongSince >= CFG.WRONG_MS) setFb("bad", `아니에요 — 지금은 ‘${model.classes[t1[1]]}’로 보여요`); }
   else { wrongSince = null; setFb("wait", `‘${target}’을(를) 해보세요`); }

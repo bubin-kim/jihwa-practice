@@ -25,8 +25,40 @@ export function softmax(z) {
 // 앙상블: model.members(각자 mean/std/layers)가 있으면 멤버별 softmax 확률을 평균, 없으면 단일 모델(옛 model.json 형식도 그대로 동작)
 export function probsOf(model, f) {
   if (!model.members) return softmax(logits(model, f));
-  const ps = model.members.map(m => softmax(logits(m, f)));
-  return ps[0].map((_, i) => ps.reduce((s, p) => s + p[i], 0) / ps.length);
+  const p = meanOf(model.members.map(m => softmax(logits(m, f))));
+  if (!model.agcn) return p;
+  const b = bones(f, model.agcn.parents), g = meanOf(model.agcn.members.map(m => softmax(agcnLogits(m, b))));
+  return p.map((v, i) => (v + g[i]) / 2);                          // MLP 평균과 GCN 평균을 1:1
+}
+function meanOf(ps) { return ps[0].map((_, i) => ps.reduce((s, p) => s + p[i], 0) / ps.length); }
+// 뼈 방향 GCN (Shi 2019, docs/14). 입력: 관절 21개 × (부모 → 자식 벡터 3)
+function bones(f, parents) { return parents.map((p, j) => [0, 1, 2].map(k => f[3 * j + k] - f[3 * p + k])); }
+const flat = new WeakMap();                                       // 가중치를 한 번만 1차원 배열로 펴 둔다 (프레임마다 도는 계산)
+function packed(B) {
+  let c = flat.get(B);
+  if (!c) flat.set(B, c = { A: B.A.map(a => Float64Array.from(a.flat())), W: B.W.map(w => Float64Array.from(w.flat())), R: B.res && Float64Array.from(B.res.W.flat()) });
+  return c;
+}
+export function agcnLogits(m, joints) {
+  let x = Float64Array.from(joints.flat()), cin = 3, cout = 3;
+  for (const B of m.blocks) {
+    const c = packed(B); cout = B.scale.length;
+    const y = new Float64Array(21 * cout), h = new Float64Array(21 * cout);
+    for (let k = 0; k < 3; k++) {
+      const W = c.W[k], A = c.A[k];
+      for (let u = 0; u < 21; u++) for (let o = 0; o < cout; o++) { let s = 0; const wo = o * cin, xu = u * cin; for (let i = 0; i < cin; i++) s += W[wo + i] * x[xu + i]; h[u * cout + o] = s; }
+      for (let v = 0; v < 21; v++) for (let u = 0; u < 21; u++) { const a = A[v * 21 + u], yv = v * cout, hu = u * cout; for (let o = 0; o < cout; o++) y[yv + o] += a * h[hu + o]; }
+    }
+    for (let v = 0; v < 21; v++) for (let o = 0; o < cout; o++) {
+      let r;
+      if (c.R) { r = B.res.b[o]; for (let i = 0; i < cin; i++) r += c.R[o * cin + i] * x[v * cin + i]; } else r = x[v * cin + o];
+      y[v * cout + o] = Math.max(0, y[v * cout + o] * B.scale[o] + B.shift[o] + r);
+    }
+    x = y; cin = cout;
+  }
+  const pooled = new Float64Array(cout);
+  for (let v = 0; v < 21; v++) for (let o = 0; o < cout; o++) pooled[o] += x[v * cout + o] / 21;
+  return m.fc.W.map((w, o) => { let s = m.fc.b[o]; for (let i = 0; i < cout; i++) s += w[i] * pooled[i]; return s; });
 }
 export function predict(model, lm, w, h) {
   const p = probsOf(model, normalize(lm, w, h));
