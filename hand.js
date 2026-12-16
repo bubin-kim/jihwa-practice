@@ -22,8 +22,14 @@ export function softmax(z) {
   const m = Math.max(...z), e = z.map(v => Math.exp(v - m)), s = e.reduce((p, c) => p + c, 0);
   return e.map(v => v / s);
 }
+// 앙상블: model.members(각자 mean/std/layers)가 있으면 멤버별 softmax 확률을 평균, 없으면 단일 모델(옛 model.json 형식도 그대로 동작)
+export function probsOf(model, f) {
+  if (!model.members) return softmax(logits(model, f));
+  const ps = model.members.map(m => softmax(logits(m, f)));
+  return ps[0].map((_, i) => ps.reduce((s, p) => s + p[i], 0) / ps.length);
+}
 export function predict(model, lm, w, h) {
-  const p = softmax(logits(model, normalize(lm, w, h)));
+  const p = probsOf(model, normalize(lm, w, h));
   let b = 0; p.forEach((v, i) => { if (v > p[b]) b = i; });
   return { label: model.classes[b], prob: p[b], probs: p };
 }

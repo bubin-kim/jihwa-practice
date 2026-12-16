@@ -1,5 +1,5 @@
 import { FilesetResolver, HandLandmarker, DrawingUtils } from "./vendor/vision_bundle.mjs";
-import { normalize, logits, softmax, flipX, makeHandVote } from "./hand.js";
+import { normalize, probsOf, flipX, makeHandVote } from "./hand.js";
 
 // 판정 규칙 — m3_thresholds.py 측정으로 정함 (P=0.7, K=3프레임@10fps=0.3초: 통과율 87.5%, 오통과율 0.77%)
 const CFG = { CONF: 0.3, MODE: "VIDEO", P: 0.7, HOLD_MS: 300, WIN_MS: 500, SHOW_P: 0.5, FEEDBACK_MS: 1500, WRONG_MS: 600 };
@@ -30,7 +30,7 @@ function buildGrid() {
 
 async function init() {
   el.status.textContent = "모델을 불러오는 중…";
-  model = await (await fetch("model.json?v=3")).json(); buildGrid();
+  model = await (await fetch("model.json?v=4")).json(); buildGrid();
   const fileset = await FilesetResolver.forVisionTasks("./vendor");
   const C = +(q.get("conf") || CFG.CONF);
   const opts = d => ({ baseOptions: { modelAssetPath: "./vendor/hand_landmarker.task", delegate: d }, runningMode: q.get("mode") || CFG.MODE, numHands: 1, minHandDetectionConfidence: C, minHandPresenceConfidence: C, minTrackingConfidence: C });
@@ -58,7 +58,7 @@ function loop() {
     let probs = null, isRight = false, feat = null;
     const label = res.handedness && res.handedness[0] && res.handedness[0][0].categoryName;
     const voted = handVote.push(lm ? label : undefined, now);
-    if (lm) { isRight = HAND_MODE === "right" ? true : HAND_MODE === "left" ? false : voted; feat = normalize(lm, w, h); if (isRight) feat = flipX(feat); probs = softmax(logits(model, feat)); }
+    if (lm) { isRight = HAND_MODE === "right" ? true : HAND_MODE === "left" ? false : voted; feat = normalize(lm, w, h); if (isRight) feat = flipX(feat); probs = probsOf(model, feat); }
     setRightBadge(lm && isRight);
     hist.push({ t: now, probs }); while (hist.length && now - hist[0].t > CFG.WIN_MS) hist.shift();
     draw(lm, w, h); window.__dbg.frames++; if (q.get("log")) (window.__dbg.log ??= []).push([+v.currentTime.toFixed(3), probs ? probs.indexOf(Math.max(...probs)) : -1, probs ? +Math.max(...probs).toFixed(3) : 0, feat ? feat.map(x => +x.toFixed(4)) : null, isRight ? 1 : 0]); window.__dbg.last = { probs, hand: label, flipped: isRight };
