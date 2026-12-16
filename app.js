@@ -7,24 +7,25 @@ const CFG = { CONF: 0.3, MODE: "VIDEO", P: 0.7, HOLD_MS: 300, WIN_MS: 500, SHOW_
 const SIMILAR = [["ㅅ", "ㅠ"], ["ㅌ", "ㄹ"], ["ㅛ", "ㅗ"], ["ㅓ", "ㅕ"]];
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search);
-const el = { video: $("video"), canvas: $("overlay"), start: $("start"), status: $("status"), ph: $("placeholder"), sub: $("subtitle"), fb: $("feedback"), hint: $("hint"), flip: $("flip"), target: $("target"), ref: $("ref"), tj: $("target-jamo"), picker: $("picker"), grid: $("grid"), hl: $("hand-left"), hr: $("hand-right") };
+const el = { video: $("video"), canvas: $("overlay"), start: $("start"), status: $("status"), ph: $("placeholder"), sub: $("subtitle"), fb: $("feedback"), hint: $("hint"), flip: $("flip"), target: $("target"), ref: $("ref"), tj: $("target-jamo"), gc: $("grid-c"), gv: $("grid-v"), hl: $("hand-left"), hr: $("hand-right") };
 
 let started = false, model, landmarker, mode = "free", target = null, hist = [];     // hist: [{t, probs|null}]
+const keys = [];                       // 자모 버튼 24개
 let okSince = null, okUntil = 0, wrongSince = null;
 const handVote = makeHandVote(); const HAND_MODE = q.get("hand") || "auto";   // auto | left | right (점검용 강제)
 window.__dbg = { frames: 0, last: null };
 
 function setMode(m) {
   mode = m; $("tab-free").setAttribute("aria-selected", m === "free"); $("tab-practice").setAttribute("aria-selected", m === "practice");
-  el.picker.hidden = m !== "practice"; el.target.hidden = m !== "practice" || !target; okSince = null; okUntil = 0; wrongSince = null; render(null);
+  document.body.dataset.mode = m; el.target.hidden = m !== "practice" || !target; okSince = null; okUntil = 0; wrongSince = null; render(null);
 }
 $("tab-free").onclick = () => setMode("free");
 $("tab-practice").onclick = () => setMode("practice");
 function buildGrid() {
   for (const j of model.classes) {
     const b = document.createElement("button"); b.textContent = j; b.setAttribute("aria-pressed", "false");
-    b.onclick = () => { target = j; el.tj.textContent = j; el.target.hidden = false; el.ref.src = `ref/u${j.codePointAt(0).toString(16).padStart(4, "0")}.jpg`; [...el.grid.children].forEach(c => c.setAttribute("aria-pressed", c.textContent === j)); okSince = null; okUntil = 0; wrongSince = null; };
-    el.grid.appendChild(b);
+    b.onclick = () => { target = j; setMode("practice"); el.tj.textContent = j; el.ref.src = `ref/u${j.codePointAt(0).toString(16).padStart(4, "0")}.jpg`; keys.forEach(c => c.setAttribute("aria-pressed", c === b)); };
+    keys.push(b); (j.codePointAt(0) < 0x314f ? el.gc : el.gv).appendChild(b);
   }
 }
 
@@ -99,7 +100,8 @@ function update(now, probs) {
   else { wrongSince = null; setFb("wait", `‘${target}’을(를) 해보세요`); }
 }
 function render(sub, hasHand = false, hint = "") {
-  if (sub) { el.sub.className = ""; el.sub.textContent = sub; } else { el.sub.className = "dim"; el.sub.textContent = !started ? "—" : hasHand ? "…" : "손을 보여주세요"; }
+  if (sub) { el.sub.className = ""; el.sub.textContent = sub; } else { el.sub.className = "dim"; el.sub.textContent = !started ? "대기 중" : hasHand ? "…" : "손을 보여주세요"; }
+  keys.forEach(b => b.classList.toggle("hit", b.textContent === sub));
   el.hint.textContent = hint;
 }
 function setFb(cls, text) { if (el.fb.className !== cls) el.fb.className = cls; if (el.fb.textContent !== text) el.fb.textContent = text; }

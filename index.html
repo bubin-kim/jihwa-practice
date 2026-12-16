@@ -5,47 +5,48 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>지화 연습 — 한글 자모 지화 배우기</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%2379c8c8%27/%3E%3Ctext x=%2716%27 y=%2724%27 font-size=%2722%27 text-anchor=%27middle%27 fill=%27white%27%3E%E3%84%B1%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
-<body>
+<body data-mode="free">
 <main>
   <header>
-    <h1>지화 연습</h1>
-    <p class="sub">왼손·오른손 모두 괜찮아요. 카메라 영상은 이 기기 밖으로 나가지 않아요.</p>
+    <h1><span class="mark">ㅈ</span>지화 연습</h1>
+    <div class="tabs" role="tablist">
+      <button id="tab-free" role="tab" aria-selected="true">자유 인식</button>
+      <button id="tab-practice" role="tab" aria-selected="false">연습</button>
+    </div>
   </header>
 
-  <div class="tabs" role="tablist">
-    <button id="tab-free" role="tab" aria-selected="true">자유 인식</button>
-    <button id="tab-practice" role="tab" aria-selected="false">연습</button>
+  <div class="play">
+    <section class="stage">
+      <video id="video" playsinline muted></video>
+      <canvas id="overlay"></canvas>
+      <div id="placeholder">
+        <button id="start" class="primary">카메라 시작</button>
+        <p id="status">처음 한 번 카메라 권한을 허용해 주세요.</p>
+      </div>
+    </section>
+
+    <div id="hands"><span id="hand-left">왼손 인식</span><span id="hand-right">오른손 인식</span></div>
+
+    <section id="result" aria-live="polite">
+      <div id="subtitle" class="dim">대기 중</div>
+      <div id="feedback"></div>
+      <div id="hint"></div>
+    </section>
   </div>
 
-  <section id="picker" hidden>
-    <p class="label">연습할 자모를 고르세요</p>
-    <div id="grid"></div>
-    <div id="target" hidden><span class="label">목표</span><span id="target-jamo"></span><img id="ref" alt="참고 사진" width="160" height="120"><button id="flip" type="button">좌우 바꾸기</button></div>
-  </section>
-
-  <section class="stage">
-    <video id="video" playsinline muted></video>
-    <canvas id="overlay"></canvas>
-    <div id="placeholder">
-      <button id="start" class="primary">카메라 시작</button>
-      <p id="status">처음 한 번 카메라 권한을 허용해 주세요.</p>
-    </div>
-  </section>
-
-  <div id="hands"><span id="hand-left">왼손 인식</span><span id="hand-right">오른손 인식</span></div>
-
-  <section id="result" aria-live="polite">
-    <div id="subtitle">—</div>
-    <div id="feedback"></div>
-    <div id="hint"></div>
+  <section id="picker">
+    <div id="target" hidden><div class="target-head"><span class="label">목표</span><span id="target-jamo"></span><button id="flip" type="button">좌우 바꾸기</button></div><img id="ref" alt="참고 사진" width="240" height="180"></div>
+    <div class="group"><p class="label">자음</p><div id="grid-c" class="grid"></div></div>
+    <div class="group"><p class="label">모음</p><div id="grid-v" class="grid"></div></div>
+    <p class="note">자모를 누르면 그 글자를 연습할 수 있어요.</p>
   </section>
 
   <footer>
-    <p>참고 사진: Kwamikagami (Wikipedia), CC BY-SA 3.0 — <a href="ref/attribution.html">출처</a><br>손 인식: MediaPipe Hands (Apache-2.0). 분류: 직접 학습한 작은 신경망(팀 촬영 + 공개 사진). 정확도는 완벽하지 않아요.</p>
+    <p>왼손·오른손 모두 괜찮아요. 카메라 영상은 이 기기 밖으로 나가지 않아요.<br>참고 사진: Kwamikagami (Wikipedia), CC BY-SA 3.0 — <a href="ref/attribution.html">출처</a> · 손 인식: MediaPipe Hands (Apache-2.0) · 분류: 직접 학습한 작은 신경망. 정확도는 완벽하지 않아요.</p>
   </footer>
 </main>
-<script type="module" src="app.js?v=9"></script>
+<script type="module" src="app.js?v=10"></script>
 </body>
 </html>
