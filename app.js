@@ -1,7 +1,8 @@
 import { FilesetResolver, HandLandmarker, DrawingUtils } from "./vendor/vision_bundle.mjs";
 import { normalize, probsOf, flipX, makeHandVote } from "./hand.js?v=7";
+import { makeActiveHandSelector } from "./active_hand.mjs?v=1";
 
-// 판정 규칙 — m3_thresholds.py 측정으로 정함 (P=0.7, K=3프레임@10fps=0.3초: 통과율 87.5%, 오통과율 0.77%)
+// 판정 규칙 — 목표 자모의 최근 WIN_MS(500ms) 평균 확률이 P(0.7) 이상으로 HOLD_MS(300ms) 유지되면 통과 (손 없는 프레임은 0으로 평균). 기준값별 통과율·오통과 측정은 docs/13 '연습 판정 규칙 기준값 격자 측정'
 const CFG = { CONF: 0.3, MODE: "VIDEO", P: 0.7, HOLD_MS: 300, WIN_MS: 500, SHOW_P: 0.5, FEEDBACK_MS: 1500, WRONG_MS: 600 };
 // 팀 실측으로 확인된 혼동 쌍 (모양이 실제로 비슷함)
 const SIMILAR = [["ㅅ", "ㅠ"], ["ㅌ", "ㄹ"], ["ㅛ", "ㅗ"], ["ㅓ", "ㅕ"]];
@@ -12,7 +13,7 @@ const el = { video: $("video"), canvas: $("overlay"), start: $("start"), status:
 let started = false, model, landmarker, mode = "free", target = null, hist = [];     // hist: [{t, probs|null}]
 const keys = [];                       // 자모 버튼 24개
 let okSince = null, okUntil = 0, wrongSince = null;
-const handVote = makeHandVote(); const HAND_MODE = q.get("hand") || "auto";   // auto | left | right (점검용 강제)
+const handVote = makeHandVote(); const activeHand = makeActiveHandSelector(); const HAND_MODE = q.get("hand") || "auto";   // auto | left | right (점검용 강제)
 window.__dbg = { frames: 0, last: null };
 
 function setMode(m) {
@@ -34,7 +35,7 @@ async function init() {
   model = await (await fetch("model.json?v=7")).json(); buildGrid();
   const fileset = await FilesetResolver.forVisionTasks("./vendor");
   const C = +(q.get("conf") || CFG.CONF);
-  const opts = d => ({ baseOptions: { modelAssetPath: "./vendor/hand_landmarker.task", delegate: d }, runningMode: q.get("mode") || CFG.MODE, numHands: 1, minHandDetectionConfidence: C, minHandPresenceConfidence: C, minTrackingConfidence: C });
+  const opts = d => ({ baseOptions: { modelAssetPath: "./vendor/hand_landmarker.task", delegate: d }, runningMode: q.get("mode") || CFG.MODE, numHands: 2, minHandDetectionConfidence: C, minHandPresenceConfidence: C, minTrackingConfidence: C });
   try { landmarker = await HandLandmarker.createFromOptions(fileset, opts(q.get("cpu") ? "CPU" : "GPU")); }
   catch (e) { console.warn("GPU 실패 → CPU", e); landmarker = await HandLandmarker.createFromOptions(fileset, opts("CPU")); }
   el.status.textContent = "준비됐어요.";
@@ -55,14 +56,16 @@ function loop() {
   if (v.readyState >= 2 && v.currentTime !== lastTs) {
     lastTs = v.currentTime; const now = performance.now(); const w = v.videoWidth, h = v.videoHeight;
     const res = (q.get("mode") || CFG.MODE) === "IMAGE" ? landmarker.detect(v) : landmarker.detectForVideo(v, now);   // 거울 처리 안 한 원본 프레임 → 학습 영상과 같은 방향
-    const lm = res.landmarks && res.landmarks[0];
+    const choice = activeHand.select(res.landmarks || [], w, h, now);
+    const lm = res.landmarks?.[choice.index];
     let probs = null, isRight = false, feat = null;
-    const label = res.handedness && res.handedness[0] && res.handedness[0][0].categoryName;
+    const label = res.handedness?.[choice.index]?.[0]?.categoryName;
+    if (choice.switched) { handVote.reset(); hist = []; okSince = null; wrongSince = null; }
     const voted = handVote.push(lm ? label : undefined, now);
     if (lm) { isRight = HAND_MODE === "right" ? true : HAND_MODE === "left" ? false : voted; feat = normalize(lm, w, h); if (isRight) feat = flipX(feat); probs = probsOf(model, feat); }
     setHand(lm ? (isRight ? "right" : "left") : null);
     hist.push({ t: now, probs }); while (hist.length && now - hist[0].t > CFG.WIN_MS) hist.shift();
-    draw(lm, w, h); window.__dbg.frames++; if (q.get("log")) (window.__dbg.log ??= []).push([+v.currentTime.toFixed(3), probs ? probs.indexOf(Math.max(...probs)) : -1, probs ? +Math.max(...probs).toFixed(3) : 0, feat ? feat.map(x => +x.toFixed(4)) : null, isRight ? 1 : 0]); window.__dbg.last = { probs, hand: label, flipped: isRight };
+    draw(lm, w, h); window.__dbg.frames++; if (q.get("log")) (window.__dbg.log ??= []).push([+v.currentTime.toFixed(3), probs ? probs.indexOf(Math.max(...probs)) : -1, probs ? +Math.max(...probs).toFixed(3) : 0, feat ? feat.map(x => +x.toFixed(4)) : null, isRight ? 1 : 0]); window.__dbg.last = { probs, hand: label, flipped: isRight, selectedIndex: choice.index, detectedHands: res.landmarks?.length || 0, selectedCenter: lm ? { x: lm.reduce((sum,p)=>sum+p.x,0)/lm.length, y: lm.reduce((sum,p)=>sum+p.y,0)/lm.length } : null };
     update(now, probs);
   }
   (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(loop) : requestAnimationFrame(loop));
